@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>COMMS GOALS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg-color: #f3f4f6;
+      --jug-border: #9ca3af;
+      --jug-glass: #e5e7eb;
+      --water-color: #3b82f6;
+      --water-light: #60a5fa;
+      --text-color: #111827;
+      --accent-color: #2563eb;
+      --red: #b91c1c;
+      --yellow: #eab308;
+      --green: #16a34a;
+      --blue: #2563eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(to bottom, #e5f0ff, #f9fafb);
+      color: var(--text-color);
+    }
+
+    .dashboard {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      padding: 24px 32px 28px;
+      border-radius: 16px;
+      background: #ffffff;
+      box-shadow: 0 14px 40px rgba(15, 23, 42, 0.15);
+      min-width: 520px;
+      max-width: 1080px;
+    }
+
+    .title {
+      font-size: 1.8rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #6b7280;
+      margin-top: -6px;
+      text-align: center;
+    }
+
+    .tank-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      width: 100%;
+    }
+
+    .jugs-row {
+      display: flex;
+      flex-wrap: nowrap; /* force all jugs in one row on wide screens */
+      gap: 24px;
+      justify-content: center;
+    }
+
+    .jug-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-width: 150px;
+    }
+
+    .jug-label {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #6b7280;
+      text-align: center;
+    }
+
+    .jug-wrapper {
+      position: relative;
+      width: 150px;
+      height: 250px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .water-rect {
+      transition: all 0.9s ease-out;
+    }
+
+    .percentage-label {
+      margin-top: 2px;
+      text-align: center;
+    }
+
+    .percentage-label-main {
+      font-size: 2.0rem;
+      font-weight: 600;
+      color: var(--accent-color);
+    }
+
+    .percentage-label-sub {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    .goal-caption {
+      font-size: 0.8rem;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    .footer {
+      display: flex;
+      gap: 14px;
+      font-size: 0.8rem;
+      color: #6b7280;
+      align-items: center;
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid #93c5fd;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      margin-right: 6px;
+      display: inline-block;
+    }
+
+    .error {
+      color: #b91c1c;
+      font-size: 0.8rem;
+      margin-top: 4px;
+      min-height: 1em;
+      width: 100%;
+      text-align: center;
+    }
+
+    /* Monthly bars */
+    .monthly-section {
+      width: 100%;
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .monthly-block {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .monthly-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.9rem;
+      color: #374151;
+    }
+
+    .monthly-title {
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+
+    .monthly-percentage {
+      font-weight: 600;
+      color: var(--accent-color);
+    }
+
+    .monthly-bar {
+      position: relative;
+      width: 100%;
+      height: 18px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      overflow: hidden;
+      box-shadow: inset 0 0 4px rgba(148, 163, 184, 0.6);
+    }
+
+    .monthly-bar-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0;
+      background: var(--blue);
+      border-radius: 999px;
+      transition: width 0.9s ease-out, background-color 0.4s ease-out, background-image 0.4s ease-out;
+    }
+
+    /* Checkpoint popup */
+    .popup {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      max-width: 320px;
+      background: #111827;
+      color: #f9fafb;
+      padding: 14px 16px;
+      border-radius: 12px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.7);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.25s ease-out, transform 0.25s ease-out;
+      z-index: 999;
+      font-size: 0.9rem;
+    }
+
+    .popup.visible {
+      opacity: 0.96;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .popup-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      color: #93c5fd;
+    }
+
+    .popup-body {
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 900px) {
+      .jugs-row {
+        flex-wrap: wrap; /* allow wrapping on smaller windows */
+      }
+    }
+
+    @media (max-width: 640px) {
+      .dashboard {
+        padding: 18px 20px;
+        min-width: 0;
+      }
+      .title {
+        font-size: 1.4rem;
+      }
+      .jugs-row {
+        gap: 16px;
+      }
+      .jug-wrapper {
+        width: 140px;
+        height: 240px;
+      }
+      .popup {
+        right: 12px;
+        left: 12px;
+        bottom: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <div class="title">COMMS GOALS</div>
+    <div class="subtitle">Bring the noisy crowds!</div>
+
+    <div class="tank-area">
+      <div class="jugs-row">
+        <!-- JUG A: Daily calls (A1) -->
+        <div class="jug-block">
+          <div class="jug-label">Daily DTS Calls</div>
+          <div class="jug-wrapper">
+            <svg viewBox="0 0 160 260" aria-hidden="true">
+              <ellipse cx="80" cy="235" rx="38" ry="9" fill="#d1d5db" opacity="0.6" />
+
+              <defs>
+                <linearGradient id="waterFillA" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#60a5fa" />
+                  <stop offset="100%" stop-color="#2563eb" />
+                </linearGradient>
+
+                <!-- vertical rainbow for jug A -->
+                <linearGradient id="rainbowFillA" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#ef4444" />
+                  <stop offset="16%" stop-color="#f97316" />
+                  <stop offset="32%" stop-color="#eab308" />
+                  <stop offset="48%" stop-color="#22c55e" />
+                  <stop offset="64%" stop-color="#06b6d4" />
+                  <stop offset="80%" stop-color="#3b82f6" />
+                  <stop offset="100%" stop-color="#a855f7" />
+                </linearGradient>
+
+                <clipPath id="jugClipA">
+                  <path d="
+                    M 50 80
+                    L 50 220
+                    Q 50 235, 60 235
+                    L 100 235
+                    Q 110 235, 110 220
+                    L 110 80
+                    Q 110 65, 100 65
+                    L 60 65
+                    Q 50 65, 50 80
+                    Z" />
+                </clipPath>
+              </defs>
+
+              <rect
+                id="waterRectA"
+                class="water-rect"
+                x="50"
+                y="235"
+                width="60"
+                height="0"
+                fill="url(#waterFillA)"
+                clip-path="url(#jugClipA)"
+              ></rect>
+
+              <path
+                d="
+                  M 50 80
+                  L 50 220
+                  Q 50 235, 60 235
+                  L 100 235
+                  Q 110 235, 110 220
+                  L 110 80
+                  Q 110 65, 100 65
+                  L 60 65
+                  Q 50 65, 50 80
+                  Z"
+                fill="none"
+                stroke="#9ca3af"
+                stroke-width="3"
+              ></path>
+
+              <ellipse
+                cx="80"
+                cy="65"
+                rx="20"
+                ry="6"
+                fill="white"
+                stroke="#9ca3af"
+                stroke-width="2"
+              ></ellipse>
+            </svg>
+          </div>
+          <div class="percentage-label">
+            <div id="percentTextA" class="percentage-label-main">0%</div>
+            <div class="percentage-label-sub">of daily call goal</div>
+            <div class="goal-caption">Goal: <span id="goalDailyCalls">0</span> calls</div>
+          </div>
+        </div>
+
+        <!-- JUG B: Weekly calls (B1) -->
+        <div class="jug-block">
+          <div class="jug-label">Weekly DTS Calls</div>
+          <div class="jug-wrapper">
+            <svg viewBox="0 0 160 260" aria-hidden="true">
+              <ellipse cx="80" cy="235" rx="38" ry="9" fill="#d1d5db" opacity="0.6" />
+
+              <defs>
+                <linearGradient id="waterFillB" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#60a5fa" />
+                  <stop offset="100%" stop-color="#2563eb" />
+                </linearGradient>
+
+                <!-- vertical rainbow for jug B -->
+                <linearGradient id="rainbowFillB" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#ef4444" />
+                  <stop offset="16%" stop-color="#f97316" />
+                  <stop offset="32%" stop-color="#eab308" />
+                  <stop offset="48%" stop-color="#22c55e" />
+                  <stop offset="64%" stop-color="#06b6d4" />
+                  <stop offset="80%" stop-color="#3b82f6" />
+                  <stop offset="100%" stop-color="#a855f7" />
+                </linearGradient>
+
+                <clipPath id="jugClipB">
+                  <path d="
+                    M 50 80
+                    L 50 220
+                    Q 50 235, 60 235
+                    L 100 235
+                    Q 110 235, 110 220
+                    L 110 80
+                    Q 110 65, 100 65
+                    L 60 65
+                    Q 50 65, 50 80
+                    Z" />
+                </clipPath>
+              </defs>
+
+              <rect
+                id="waterRectB"
+                class="water-rect"
+                x="50"
+                y="235"
+                width="60"
+                height="0"
+                fill="url(#waterFillB)"
+                clip-path="url(#jugClipB)"
+              ></rect>
+
+              <path
+                d="
+                  M 50 80
+                  L 50 220
+                  Q 50 235, 60 235
+                  L 100 235
+                  Q 110 235, 110 220
+                  L 110 80
+                  Q 110 65, 100 65
+                  L 60 65
+                  Q 50 65, 50 80
+                  Z"
+                fill="none"
+                stroke="#9ca3af"
+                stroke-width="3"
+              ></path>
+
+              <ellipse
+                cx="80"
+                cy="65"
+                rx="20"
+                ry="6"
+                fill="white"
+                stroke="#9ca3af"
+                stroke-width="2"
+              ></ellipse>
+            </svg>
+          </div>
+          <div class="percentage-label">
+            <div id="percentTextB" class="percentage-label-main">0%</div>
+            <div class="percentage-label-sub">of weekly call goal</div>
+            <div class="goal-caption">Goal: <span id="goalWeeklyCalls">0</span> calls</div>
+          </div>
+        </div>
+
+        <!-- JUG C: Daily applicant calls (C1) -->
+        <div class="jug-block">
+          <div class="jug-label">Daily App Calls</div>
+          <div class="jug-wrapper">
+            <svg viewBox="0 0 160 260" aria-hidden="true">
+              <ellipse cx="80" cy="235" rx="38" ry="9" fill="#d1d5db" opacity="0.6" />
+
+              <defs>
+                <linearGradient id="waterFillC" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#a5b4fc" />
+                  <stop offset="100%" stop-color="#4f46e5" />
+                </linearGradient>
+
+                <!-- vertical rainbow for jug C -->
+                <linearGradient id="rainbowFillC" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#ef4444" />
+                  <stop offset="16%" stop-color="#f97316" />
+                  <stop offset="32%" stop-color="#eab308" />
+                  <stop offset="48%" stop-color="#22c55e" />
+                  <stop offset="64%" stop-color="#06b6d4" />
+                  <stop offset="80%" stop-color="#3b82f6" />
+                  <stop offset="100%" stop-color="#a855f7" />
+                </linearGradient>
+
+                <clipPath id="jugClipC">
+                  <path d="
+                    M 50 80
+                    L 50 220
+                    Q 50 235, 60 235
+                    L 100 235
+                    Q 110 235, 110 220
+                    L 110 80
+                    Q 110 65, 100 65
+                    L 60 65
+                    Q 50 65, 50 80
+                    Z" />
+                </clipPath>
+              </defs>
+
+              <rect
+                id="waterRectC"
+                class="water-rect"
+                x="50"
+                y="235"
+                width="60"
+                height="0"
+                fill="url(#waterFillC)"
+                clip-path="url(#jugClipC)"
+              ></rect>
+
+              <path
+                d="
+                  M 50 80
+                  L 50 220
+                  Q 50 235, 60 235
+                  L 100 235
+                  Q 110 235, 110 220
+                  L 110 80
+                  Q 110 65, 100 65
+                  L 60 65
+                  Q 50 65, 50 80
+                  Z"
+                fill="none"
+                stroke="#9ca3af"
+                stroke-width="3"
+              ></path>
+
+              <ellipse
+                cx="80"
+                cy="65"
+                rx="20"
+                ry="6"
+                fill="white"
+                stroke="#9ca3af"
+                stroke-width="2"
+              ></ellipse>
+            </svg>
+          </div>
+          <div class="percentage-label">
+            <div id="percentTextC" class="percentage-label-main">0%</div>
+            <div class="percentage-label-sub">of daily applications goal</div>
+            <div class="goal-caption">Goal: <span id="goalDailyApps">0</span> calls</div>
+          </div>
+        </div>
+
+        <!-- JUG D: Weekly applicant calls (D1) -->
+        <div class="jug-block">
+          <div class="jug-label">Weekly App Calls</div>
+          <div class="jug-wrapper">
+            <svg viewBox="0 0 160 260" aria-hidden="true">
+              <ellipse cx="80" cy="235" rx="38" ry="9" fill="#d1d5db" opacity="0.6" />
+
+              <defs>
+                <linearGradient id="waterFillD" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#a5b4fc" />
+                  <stop offset="100%" stop-color="#4f46e5" />
+                </linearGradient>
+
+                <!-- vertical rainbow for jug D -->
+                <linearGradient id="rainbowFillD" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#ef4444" />
+                  <stop offset="16%" stop-color="#f97316" />
+                  <stop offset="32%" stop-color="#eab308" />
+                  <stop offset="48%" stop-color="#22c55e" />
+                  <stop offset="64%" stop-color="#06b6d4" />
+                  <stop offset="80%" stop-color="#3b82f6" />
+                  <stop offset="100%" stop-color="#a855f7" />
+                </linearGradient>
+
+                <clipPath id="jugClipD">
+                  <path d="
+                    M 50 80
+                    L 50 220
+                    Q 50 235, 60 235
+                    L 100 235
+                    Q 110 235, 110 220
+                    L 110 80
+                    Q 110 65, 100 65
+                    L 60 65
+                    Q 50 65, 50 80
+                    Z" />
+                </clipPath>
+              </defs>
+
+              <rect
+                id="waterRectD"
+                class="water-rect"
+                x="50"
+                y="235"
+                width="60"
+                height="0"
+                fill="url(#waterFillD)"
+                clip-path="url(#jugClipD)"
+              ></rect>
+
+              <path
+                d="
+                  M 50 80
+                  L 50 220
+                  Q 50 235, 60 235
+                  L 100 235
+                  Q 110 235, 110 220
+                  L 110 80
+                  Q 110 65, 100 65
+                  L 60 65
+                  Q 50 65, 50 80
+                  Z"
+                fill="none"
+                stroke="#9ca3af"
+                stroke-width="3"
+              ></path>
+
+              <ellipse
+                cx="80"
+                cy="65"
+                rx="20"
+                ry="6"
+                fill="white"
+                stroke="#9ca3af"
+                stroke-width="2"
+              ></ellipse>
+            </svg>
+          </div>
+          <div class="percentage-label">
+            <div id="percentTextD" class="percentage-label-main">0%</div>
+            <div class="percentage-label-sub">of weekly applications goal</div>
+            <div class="goal-caption">Goal: <span id="goalWeeklyApps">0</span> calls</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Monthly bars -->
+      <div class="monthly-section">
+        <div class="monthly-block">
+          <div class="monthly-header">
+            <div class="monthly-title">
+              Monthly call goal (<span id="goalMonthlyCalls">0</span> calls)
+            </div>
+            <div id="monthlyCallsPercentText" class="monthly-percentage">0%</div>
+          </div>
+          <div class="monthly-bar">
+            <div id="monthlyCallsBarFill" class="monthly-bar-fill"></div>
+          </div>
+        </div>
+
+        <div class="monthly-block">
+          <div class="monthly-header">
+            <div class="monthly-title">
+              Monthly applications goal (<span id="goalMonthlyApps">0</span> apps)
+            </div>
+            <div id="monthlyAppsPercentText" class="monthly-percentage">0%</div>
+          </div>
+          <div class="monthly-bar">
+            <div id="monthlyAppsBarFill" class="monthly-bar-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div class="badge">
+        <span class="status-dot"></span> Live from sheet
+      </div>
+      <div id="lastUpdated"></div>
+    </div>
+    <div id="errorMessage" class="error"></div>
+  </div>
+
+  <!-- Checkpoint popup -->
+  <div id="checkpointPopup" class="popup">
+    <div id="popupTitle" class="popup-title">Checkpoint reached</div>
+    <div id="popupBody" class="popup-body"></div>
+  </div>
+
+  <script>
+    // === CONFIG ===
+    const SPREADSHEET_ID = "1NW-D4pgccX84iIracaPOI2L3THLHeoZYHowZ4-AXQJs";
+    const SHEET_NAME = "Sheet3";
+    // Percentages:
+    // A1 -> Daily calls %
+    // B1 -> Weekly calls %
+    // C1 -> Daily applicant calls %
+    // D1 -> Weekly applicant calls %
+    // E1 -> Monthly calls %
+    // F1 -> Monthly applications %
+    //
+    // Goals:
+    // A12 -> Daily call goal
+    // B12 -> Weekly call goal
+    // C12 -> Daily applicant call goal
+    // D12 -> Weekly applicant call goal
+    // E12 -> Monthly call goal
+    // F12 -> Monthly applications goal
+    const RANGE = "A1:F12";
+    const REFRESH_INTERVAL_MS = 60 * 1000; // 1 minute
+
+    // Jug geometry (top 65, bottom 235 => height 170)
+    const JUG_BOTTOM_Y = 235;
+    const JUG_TOP_Y = 65;
+    const JUG_HEIGHT = JUG_BOTTOM_Y - JUG_TOP_Y; // 170
+
+    // DOM references – jugs
+    const waterRectA = document.getElementById("waterRectA");
+    const waterRectB = document.getElementById("waterRectB");
+    const waterRectC = document.getElementById("waterRectC");
+    const waterRectD = document.getElementById("waterRectD");
+
+    const percentTextA = document.getElementById("percentTextA");
+    const percentTextB = document.getElementById("percentTextB");
+    const percentTextC = document.getElementById("percentTextC");
+    const percentTextD = document.getElementById("percentTextD");
+
+    // DOM references – monthly bars
+    const monthlyCallsBarFill = document.getElementById("monthlyCallsBarFill");
+    const monthlyAppsBarFill  = document.getElementById("monthlyAppsBarFill");
+
+    const monthlyCallsPercentText = document.getElementById("monthlyCallsPercentText");
+    const monthlyAppsPercentText  = document.getElementById("monthlyAppsPercentText");
+
+    // DOM references – goal numbers
+    const goalDailyCallsEl   = document.getElementById("goalDailyCalls");
+    const goalWeeklyCallsEl  = document.getElementById("goalWeeklyCalls");
+    const goalDailyAppsEl    = document.getElementById("goalDailyApps");
+    const goalWeeklyAppsEl   = document.getElementById("goalWeeklyApps");
+    const goalMonthlyCallsEl = document.getElementById("goalMonthlyCalls");
+    const goalMonthlyAppsEl  = document.getElementById("goalMonthlyApps");
+
+    const lastUpdated = document.getElementById("lastUpdated");
+    const errorMessage = document.getElementById("errorMessage");
+
+    // Popup elements
+    const popupEl = document.getElementById("checkpointPopup");
+    const popupTitleEl = document.getElementById("popupTitle");
+    const popupBodyEl = document.getElementById("popupBody");
+    let popupTimeoutId = null;
+
+    // Track previous colour category per metric for checkpoints
+    const prevCategories = {
+      dailyCalls: null,
+      weeklyCalls: null,
+      dailyApps: null,
+      weeklyApps: null,
+      monthlyCalls: null,
+      monthlyApps: null
+    };
+
+    function clamp(value, min, max) {
+      return Math.min(Math.max(value, min), max);
+    }
+
+    // Category function with your thresholds
+    function categoryFor(percent) {
+      if (percent >= 100) return "rainbow";
+      const p = Math.max(0, percent);
+      if (p < 30) return "red";
+      if (p < 70) return "yellow";
+      if (p < 90) return "green";
+      return "blue";
+    }
+
+    function categoryLabel(cat) {
+      switch (cat) {
+        case "red": return "RED";
+        case "yellow": return "YELLOW";
+        case "green": return "GREEN";
+        case "blue": return "BLUE";
+        case "rainbow": return "OVERGOAL";
+        default: return cat.toUpperCase();
+      }
+    }
+
+    function showPopup(metricLabel, percent, category) {
+      const label = categoryLabel(category);
+      popupTitleEl.textContent = "Checkpoint reached";
+      popupBodyEl.textContent =
+        `${metricLabel} is now in the ${label} zone (${Math.round(percent)}% of goal).`;
+
+      popupEl.classList.add("visible");
+
+      if (popupTimeoutId) {
+        clearTimeout(popupTimeoutId);
+      }
+      // Hide after 1 minute
+      popupTimeoutId = setTimeout(() => {
+        popupEl.classList.remove("visible");
+      }, 60_000);
+    }
+
+    function handleCategory(metricKey, metricLabel, percent) {
+      const cat = categoryFor(percent);
+      const prev = prevCategories[metricKey];
+      // Do not fire on initial load, only on changes
+      if (prev && prev !== cat) {
+        showPopup(metricLabel, percent, cat);
+      }
+      prevCategories[metricKey] = cat;
+    }
+
+    function jugFillColor(percent, defaultGradientId, rainbowGradientId) {
+      if (percent >= 100) {
+        return `url(#${rainbowGradientId})`;
+      }
+      const p = Math.max(0, percent);
+      if (p < 30) return "#b91c1c"; // red
+      if (p < 70) return "#eab308"; // yellow
+      if (p < 90) return "#16a34a"; // green
+      return `url(#${defaultGradientId})`; // blue-ish gradient
+    }
+
+    function updateJug(percent, waterRect, labelEl, defaultGradientId, rainbowGradientId) {
+      const clamped = clamp(percent, 0, 150); // allow >100 for colour category
+      const strength = Math.max(0, clamped) / 100;
+      const fillHeight = strength * JUG_HEIGHT;
+      const newY = JUG_BOTTOM_Y - fillHeight;
+
+      waterRect.setAttribute("height", fillHeight);
+      waterRect.setAttribute("y", newY);
+      waterRect.setAttribute("fill", jugFillColor(clamped, defaultGradientId, rainbowGradientId));
+
+      labelEl.textContent = `${Math.round(clamped)}%`;
+    }
+
+    function barColors(percent, barEl) {
+      if (percent >= 100) {
+        barEl.style.backgroundImage =
+          "linear-gradient(90deg,#ef4444,#f97316,#eab308,#22c55e,#06b6d4,#3b82f6,#a855f7)";
+        barEl.style.backgroundColor = "transparent";
+      } else {
+        barEl.style.backgroundImage = "none";
+        const p = Math.max(0, percent);
+        let color = "#2563eb"; // blue default
+        if (p < 30) color = "#b91c1c";      // red
+        else if (p < 70) color = "#eab308"; // yellow
+        else if (p < 90) color = "#16a34a"; // green
+        barEl.style.backgroundColor = color;
+      }
+    }
+
+    function updateMonthlyBar(percent, barEl, labelEl) {
+      const clamped = clamp(percent, 0, 150);
+      barEl.style.width = clamp(clamped, 0, 100) + "%";
+      barColors(clamped, barEl);
+      labelEl.textContent = `${Math.round(clamped)}%`;
+    }
+
+    function parseCell(cell) {
+      if (!cell) return 0;
+      const raw = (cell.f || cell.v || "").toString().trim();
+      const cleaned = raw.replace("%", "");
+      const numeric = parseFloat(cleaned);
+      return isNaN(numeric) ? 0 : numeric;
+    }
+
+    // JSONP callback for Google Sheets
+    function handleSheetData(response) {
+      try {
+        if (!response || !response.table || !response.table.rows || !response.table.rows.length) {
+          throw new Error("No data returned from sheet.");
+        }
+
+        const rows = response.table.rows || [];
+
+        // First row in the result = A1:F1 (percentages)
+        const percentRow = rows[0];
+        if (!percentRow) {
+          throw new Error("Percentage row (A1:F1) missing.");
+        }
+
+        // Last non-empty row in the result = A12:F12 (goals)
+        const goalRow = rows[rows.length - 1]; // gviz compresses rows, so use last row
+        const percentCols = percentRow.c || [];
+        const goalCols    = goalRow ? (goalRow.c || []) : [];
+
+        // Percentages
+        const dailyCallsPercent    = parseCell(percentCols[0]); // A1
+        const weeklyCallsPercent   = parseCell(percentCols[1]); // B1
+        const dailyAppsPercent     = parseCell(percentCols[2]); // C1
+        const weeklyAppsPercent    = parseCell(percentCols[3]); // D1
+        const monthlyCallsPercent  = parseCell(percentCols[4]); // E1
+        const monthlyAppsPercent   = parseCell(percentCols[5]); // F1
+
+        // Goals (row for A12:F12)
+        const dailyCallsGoal    = parseCell(goalCols[0]); // A12
+        const weeklyCallsGoal   = parseCell(goalCols[1]); // B12
+        const dailyAppsGoal     = parseCell(goalCols[2]); // C12
+        const weeklyAppsGoal    = parseCell(goalCols[3]); // D12
+        const monthlyCallsGoal  = parseCell(goalCols[4]); // E12
+        const monthlyAppsGoal   = parseCell(goalCols[5]); // F12
+
+        // Update jugs
+        updateJug(dailyCallsPercent,  waterRectA, percentTextA, "waterFillA", "rainbowFillA");
+        updateJug(weeklyCallsPercent, waterRectB, percentTextB, "waterFillB", "rainbowFillB");
+        updateJug(dailyAppsPercent,   waterRectC, percentTextC, "waterFillC", "rainbowFillC");
+        updateJug(weeklyAppsPercent,  waterRectD, percentTextD, "waterFillD", "rainbowFillD");
+
+        // Update monthly bars
+        updateMonthlyBar(monthlyCallsPercent, monthlyCallsBarFill, monthlyCallsPercentText);
+        updateMonthlyBar(monthlyAppsPercent,  monthlyAppsBarFill,  monthlyAppsPercentText);
+
+        // Update goal labels
+        if (goalDailyCallsEl)   goalDailyCallsEl.textContent   = dailyCallsGoal   || 0;
+        if (goalWeeklyCallsEl)  goalWeeklyCallsEl.textContent  = weeklyCallsGoal  || 0;
+        if (goalDailyAppsEl)    goalDailyAppsEl.textContent    = dailyAppsGoal    || 0;
+        if (goalWeeklyAppsEl)   goalWeeklyAppsEl.textContent   = weeklyAppsGoal   || 0;
+        if (goalMonthlyCallsEl) goalMonthlyCallsEl.textContent = monthlyCallsGoal || 0;
+        if (goalMonthlyAppsEl)  goalMonthlyAppsEl.textContent  = monthlyAppsGoal  || 0;
+
+        // Checkpoints on colour changes
+        handleCategory("dailyCalls",   "Daily calls",             dailyCallsPercent);
+        handleCategory("weeklyCalls",  "Weekly calls",            weeklyCallsPercent);
+        handleCategory("dailyApps",    "Daily applications",      dailyAppsPercent);
+        handleCategory("weeklyApps",   "Weekly applications",     weeklyAppsPercent);
+        handleCategory("monthlyCalls", "Monthly calls (month)",   monthlyCallsPercent);
+        handleCategory("monthlyApps",  "Monthly applications",    monthlyAppsPercent);
+
+        errorMessage.textContent = "";
+        const now = new Date();
+        lastUpdated.textContent =
+          `Updated: ${now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+      } catch (err) {
+        console.error("Error processing sheet data:", err);
+        errorMessage.textContent =
+          "Error reading values from sheet. Ensure A1–F1 and A12–F12 contain data (percentages and goals).";
+      }
+    }
+
+    function loadSheetOnce() {
+      const base = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq`;
+      const params = new URLSearchParams({
+        sheet: SHEET_NAME,
+        range: RANGE,
+        tqx: "responseHandler:handleSheetData",
+      });
+
+      const script = document.createElement("script");
+      script.src = `${base}?${params.toString()}`;
+      script.onerror = function () {
+        errorMessage.textContent =
+          "Error loading data from Google Sheets. Check sharing settings and IDs.";
+      };
+      document.body.appendChild(script);
+    }
+
+    function startPolling() {
+      loadSheetOnce();
+      setInterval(loadSheetOnce, REFRESH_INTERVAL_MS);
+    }
+
+    // Expose callback for JSONP
+    window.handleSheetData = handleSheetData;
+
+    startPolling();
+  </script>
+</body>
+</html>
